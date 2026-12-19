@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lean BNB Testnet Transfer Console</title>
+  <style>
+    :root{--ink:#132238;--muted:#667085;--line:#dbe3ef;--surface:#fff;--bg:#f5f7fb;--brand:#3156d8;--brand-2:#6e46d8;--ok:#087f5b;--warn:#9a6700;--danger:#b42318;--shadow:0 16px 42px rgba(23,39,75,.10);--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 5% 0%,#e9edff 0,#f8faff 32%,var(--bg) 70%);min-height:100vh}
+    .shell{max-width:920px;margin:auto;padding:28px 18px 48px}
+    .hero{color:#fff;padding:25px 28px;border-radius:24px;background:linear-gradient(125deg,#263fa9,#6840c9 68%,#8b52db);box-shadow:var(--shadow);margin-bottom:18px}
+    .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;opacity:.78;margin-bottom:8px}.hero h1{margin:0;font-size:28px;letter-spacing:-.03em}.hero p{margin:8px 0 0;max-width:650px;line-height:1.5;opacity:.9;font-size:14px}
+    .card{background:var(--surface);border:1px solid rgba(148,163,184,.28);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:16px}.card h2{margin:0 0 4px;font-size:17px}.sub{color:var(--muted);font-size:12px;line-height:1.5}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}.network{display:inline-flex;align-items:center;gap:8px;border:1px solid #c9d4ff;background:#f3f5ff;color:#334ab0;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800}.dot{width:8px;height:8px;border-radius:50%;background:#aab4c4}.dot.live{background:#17a673}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:grid;gap:7px;margin-bottom:15px}.field:last-child{margin-bottom:0}.field label{font-size:12px;font-weight:800;color:#344054}.hint{font-size:11px;color:var(--muted);line-height:1.4}input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 13px;color:var(--ink);font:inherit;font-size:14px;background:#fff;outline:0}input:focus,select:focus{border-color:#7388eb;box-shadow:0 0 0 3px #e8ecff}input.valid{border-color:#63c59e;background:#f3fcf8}input.invalid{border-color:#ef9b95;background:#fff8f7}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+    .wallet-row{display:flex;gap:9px}.wallet-row input{flex:1}.btn{height:43px;border:0;border-radius:11px;padding:0 15px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}.btn-primary{background:var(--brand);color:white}.btn-primary:hover{background:#2648c2}.btn-quiet{background:#edf1f7;color:#26364f}.btn-quiet:hover{background:#e2e8f1}.btn-danger{background:#fff0ee;color:var(--danger);border:1px solid #ffd0ca}.btn:disabled{opacity:.48;cursor:not-allowed}
+    .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.choice{display:block;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;transition:.15s}.choice:hover{border-color:#9aabf0}.choice.selected{border-color:var(--brand);background:#f5f7ff;box-shadow:0 0 0 2px #e4e9ff}.choice input{width:auto;height:auto;margin:2px 8px 0 0;vertical-align:top}.choice strong{font-size:13px}.choice span{display:block;padding:7px 0 0 24px;color:var(--muted);font-size:11px;line-height:1.45}.route-status{display:block;padding:7px 0 0 24px;color:var(--ok);font-size:10px;font-weight:800;line-height:1.35}.route-status.infrastructure{color:var(--warn)}.sponsor{margin-top:13px;padding:14px;border:1px dashed #b9c5f7;border-radius:14px;background:#fafbff}.hidden{display:none!important}
+    .review{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:18px}.review h3{margin:0 0 10px;font-size:13px}.review-row{display:flex;justify-content:space-between;gap:15px;padding:8px 0;border-bottom:1px dotted #d9e0ea;font-size:13px}.review-row:last-child{border-bottom:0}.review-row .k{color:var(--muted)}.review-row .v{text-align:right;font-weight:800;word-break:break-all}.review-row.total{font-size:14px;padding-top:12px}.review-row.total .v{color:#334ab0}
+    .history-list{display:grid;gap:10px;margin-top:14px}.history-empty{color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}.history-item{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.history-item.success{border-color:#b9e6d0;background:#f5fcf8}.history-item.failure{border-color:#ffd0ca;background:#fff8f7}.history-head{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px;font-weight:800}.history-status.success{color:var(--ok)}.history-status.failure{color:var(--danger)}.history-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:7px 14px;margin-top:9px;color:var(--muted);font-size:11px}.history-meta strong{display:block;color:var(--ink);font-weight:700;word-break:break-all}.history-actions{display:flex;justify-content:flex-end;margin-top:12px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.notice{border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5;margin-top:14px}.notice.info{background:#f2f5ff;color:#334ab0;border:1px solid #d8e0ff}.notice.warn{background:#fffbeb;color:#7a4e00;border:1px solid #f6df9a}.notice.ok{background:#effaf5;color:#086443;border:1px solid #b9e6d0}.status{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);margin-top:14px}.status strong{color:var(--ink)}.log{margin-top:16px;background:#101a2c;color:#dbeafe;border-radius:13px;padding:13px;min-height:74px;max-height:180px;overflow:auto;white-space:pre-wrap;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}.footer{color:var(--muted);text-align:center;font-size:11px;margin-top:18px}
+    @media(max-width:700px){.form-grid,.choice-grid{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}.wallet-row{flex-direction:column}.wallet-row .btn{width:100%}.hero h1{font-size:24px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div class="eyebrow">BNB Smart Chain + TRON Testnet · Lean transfer console</div>
+      <h1>Sign a BNB or TRC-20 testnet transfer</h1>
+      <p>Ethers.js handles BNB signing and TronLink handles TRC-20 signing. No Alchemy key, issuer profile, seed phrase, or private key is requested.</p>
+    </header>
+
+    <section class="card">
+      <div class="topbar"><div><h2>Wallets</h2><div class="sub">Enter the sender and receiver addresses for this testnet transfer.</div></div><div class="network"><span class="dot" id="networkDot"></span><span id="networkLabel">BNB Smart Chain Testnet · chain 97</span></div></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="senderWallet">Sender wallet</label>
+          <div class="wallet-row"><input id="senderWallet" class="mono" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" /><button class="btn btn-quiet" id="useConnected" type="button">Use connected</button></div>
+          <div class="hint">The connected wallet must match this address before sending.</div>
+        </div>
+        <div class="field">
+          <label for="receiverWallet">Receiver wallet</label>
+          <input id="receiverWallet" class="mono" type="text" placeholder="0x…" autocomplete="off" spellcheck="false" />
+          <div class="hint">Use a checksummed address when possible. Never send to an address you have not verified.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transfer</h2><div class="sub">Choose native BNB, a BEP-20 token, or a TRC-20 token to send.</div>
+      <div class="form-grid" style="margin-top:18px">
+        <div class="field"><label for="assetType">Asset</label><select id="assetType"><option value="native">Native BNB</option><option value="token">Custom BEP-20 token</option><option value="trc20">Custom TRC-20 token</option></select><div class="hint" id="assetHint">Token transfers call the standard BEP-20 <code>transfer(address,uint256)</code> function.</div></div>
+        <div class="field"><label for="amount">Amount</label><input id="amount" type="number" min="0" step="0.000000000000000001" placeholder="0.00" /><div class="hint">The receiver gets this amount, less nothing. Gas is handled separately below.</div></div>
+        <div class="field"><label for="reference">Reference <span class="sub">optional</span></label><input id="reference" type="text" maxlength="80" placeholder="Internal note (not sent on-chain)" /><div class="hint">Stored only in the local review and log.</div></div>
+      </div>
+      <div id="tokenPanel" class="form-grid hidden" style="margin-top:2px">
+        <div class="field"><label id="tokenContractLabel" for="tokenContract">BEP-20 token contract</label><input id="tokenContract" class="mono" type="text" placeholder="0x… token contract address" autocomplete="off" spellcheck="false" /><div class="hint" id="tokenContractHint">Use the verified contract address deployed on BNB Testnet.</div></div>
+        <div class="field"><label for="tokenSymbol">Token symbol</label><input id="tokenSymbol" type="text" maxlength="12" placeholder="TEST" /><div class="hint">Display label only; the contract address is what receives the transaction.</div></div>
+        <div class="field"><label for="tokenDecimals">Token decimals</label><input id="tokenDecimals" type="number" min="0" max="36" step="1" value="18" /><div class="hint">Must match the token contract’s decimals value.</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Who pays gas?</h2><div class="sub">Choose the funding route before preparing the transaction.</div>
+      <div class="choice-grid" id="feeChoices">
+        <label class="choice selected"><input type="radio" name="feePayer" value="sender" checked /><strong>Sender pays gas in native BNB</strong><span>Direct live route: the connected sender wallet signs the BNB transfer and pays the network fee.</span><small class="route-status">Live now · works with the current wallet flow</small></label>
+        <label class="choice"><input type="radio" name="feePayer" value="paymaster" /><strong>ERC-4337 paymaster</strong><span>Live smart-account route: a bundler submits a UserOperation and the paymaster fronts native gas.</span><small class="route-status infrastructure">Requires live smart account, bundler, paymaster, and policy configuration</small></label>
+        <label class="choice"><input type="radio" name="feePayer" value="permit" /><strong>Meta-transaction / relayer</strong><span>Live relayer route: the sender signs typed data off-chain and a trusted relayer submits the supported token operation.</span><small class="route-status infrastructure">Requires a compatible permit-enabled token and relayer endpoint; not a plain native-BNB transfer</small></label>
+        <label class="choice"><input type="radio" name="feePayer" value="sponsored" /><strong>Sponsored by a third party</strong><span>Live sponsor route: a funded sponsor tops up the sender so the sender can pay gas, or a relayer submits the transfer.</span><small class="route-status infrastructure">Requires sponsor funding or a trusted relayer; top-up is the native-BNB-compatible path</small></label>
+      </div>
+      <div id="sponsorPanel" class="sponsor hidden">
+        <div class="field"><label for="sponsorWallet">Sponsor / relayer wallet <span class="sub">optional for planning</span></label><input id="sponsorWallet" class="mono" type="text" placeholder="0x… sponsor, relayer, or paymaster wallet" autocomplete="off" spellcheck="false" /><div class="hint">This console does not ask for or handle private keys. Paymaster, meta-transaction, and sponsored routes require trusted external infrastructure to settle gas.</div></div>
+      </div>
+      <div id="providerPanel" class="sponsor hidden">
+        <div class="field"><label for="gasProvider">Gas sponsor / paymaster provider</label><select id="gasProvider"><option value="none">Select a provider</option><option value="bnb-eoa">BNB Chain EOA Paymaster</option><option value="nodereal">NodeReal MegaFuel</option><option value="biconomy">Biconomy MEE</option><option value="custom">Custom sponsor / relayer</option></select><div class="hint">Choose the service that will evaluate sponsorship and/or receive the signed transaction.</div></div>
+        <div class="field"><label>Provider documentation</label><a id="providerDocs" href="#" target="_blank" rel="noopener noreferrer">Select a provider to open its documentation</a></div>
+        <div id="providerConfig" class="form-grid hidden">
+          <div class="field"><label for="sponsorEndpoint">Sponsor / relayer endpoint URL</label><input id="sponsorEndpoint" type="url" placeholder="https://…" autocomplete="off" spellcheck="false" /><div class="hint">Use the provider endpoint that accepts sponsorship checks or signed transaction submission.</div></div>
+          <div class="field"><label for="sponsorApiKey">API key / project key</label><input id="sponsorApiKey" type="password" placeholder="Held in memory only" autocomplete="off" spellcheck="false" /><div class="hint">Never commit this file with a production key. A backend proxy is safer for deployed apps.</div></div>
+          <div class="field"><label for="sponsorPolicy">Sponsor policy <span class="sub">optional</span></label><input id="sponsorPolicy" type="text" placeholder="policy name or ID" autocomplete="off" /><div class="hint">Optional allowlist, policy name, or sponsorship rule identifier.</div></div>
+        </div>
+        <div class="hint" id="providerHelp">Provider settings are stored in page memory only. This template does not transmit them until a provider-specific integration is added.</div>
+      </div>
+      <div class="notice info"><strong>Live route note:</strong> the four options are real EVM settlement patterns. This standalone page can broadcast the sender-paid route; the other three need a selected provider and their stated live infrastructure before they can settle.</div>
+      <div class="notice info"><strong>Wallet safety:</strong> signing happens in your connected wallet. This page never asks for a seed phrase or private key.</div>
+    </section>
+
+    <section class="card">
+      <div class="topbar" style="margin-bottom:0"><div><h2>Review</h2><div class="sub">Check the exact wallets and amount before signing.</div></div><button class="btn btn-primary" id="connectBtn" type="button">Connect testnet wallet</button></div>
+      <div class="review" id="review"><h3>Transaction summary</h3><div class="review-row"><span class="k">Sender</span><span class="v mono" id="reviewSender">—</span></div><div class="review-row"><span class="k">Receiver</span><span class="v mono" id="reviewReceiver">—</span></div><div class="review-row"><span class="k">Asset</span><span class="v" id="reviewAsset">Native BNB</span></div><div class="review-row"><span class="k">Amount</span><span class="v" id="reviewAmount">— BNB</span></div><div class="review-row total"><span class="k">Gas payer</span><span class="v" id="reviewPayer">Sender wallet</span></div></div>
+      <div class="notice ok"><strong>Live testnet signing:</strong> the live button uses Ethers.js for native BNB/BEP-20 or TronLink for TRC-20. BNB uses chain 97; TRC-20 uses TRON Shasta; both live paths require the sender-paid route.</div>
+      <div class="notice warn"><strong>Mock mode:</strong> the mock button never opens a wallet, calls a blockchain, or moves funds. Use it to compare all four gas-fee routes safely.</div>
+      <div class="actions"><button class="btn btn-primary" id="sendBtn" type="button">Sign &amp; send on testnet</button><button class="btn btn-quiet" id="prepareBtn" type="button">Run mock submission</button><button class="btn btn-quiet" id="clearBtn" type="button">Clear</button></div>
+      <div class="review hidden" id="liveReceipt"><h3 id="liveReceiptTitle">Live receipt · Testnet</h3><div class="review-row"><span class="k">Status</span><span class="v" id="liveStatus">—</span></div><div class="review-row"><span class="k">Transaction hash</span><span class="v mono" id="liveHash">—</span></div><div class="review-row"><span class="k">Block</span><span class="v" id="liveBlock">—</span></div><div class="review-row total"><span class="k">Explorer</span><span class="v"><a id="liveExplorer" href="#" target="_blank" rel="noopener noreferrer">Open transaction</a></span></div></div>
+      <div class="review hidden" id="mockReceipt"><h3>Mock receipt · simulated</h3><div class="review-row"><span class="k">Status</span><span class="v" id="mockStatus">—</span></div><div class="review-row"><span class="k">Mock transaction hash</span><span class="v mono" id="mockHash">—</span></div><div class="review-row"><span class="k">Gas route</span><span class="v" id="mockRoute">—</span></div><div class="review-row"><span class="k">Estimated gas</span><span class="v" id="mockGas">—</span></div><div class="review-row total"><span class="k">Funds moved</span><span class="v">No</span></div></div>
+      <div class="status"><span class="dot" id="statusDot"></span><span id="statusText"><strong>Ready.</strong> Connect a wallet or enter the details to begin.</span></div>
+      <div class="log" id="log" aria-live="polite">Lean console initialized. No external RPC or Alchemy connection is configured.</div>
+    </section>
+    <section class="card">
+      <div class="topbar" style="margin-bottom:0"><div><h2>Sponsored transfer history</h2><div class="sub">Local browser history for sponsored, paymaster, and relayer attempts. API keys are never stored.</div></div><button class="btn btn-quiet" id="clearHistoryBtn" type="button">Clear history</button></div>
+      <div id="historyList" class="history-list"><div class="history-empty">No sponsored transfer attempts recorded.</div></div>
+    </section>
+    <div class="footer">BNB Smart Chain Testnet · Ethers.js + TRON Shasta · TronLink TRC-20 signing</div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js"></script>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
+    const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/;
+    const TESTNET_CHAIN_ID=97n, TESTNET_HEX='0x61';
+    let provider = null, signer = null, connectedAccount = '', connectedTronAccount = '';
+    const log = message => { $('log').textContent += '\n' + new Date().toLocaleTimeString() + '  ' + message; $('log').scrollTop = $('log').scrollHeight; };
+    const HISTORY_KEY='leanBnbSponsoredHistoryV1';
+    const escapeHtml = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function readHistory(){ try{ const rows=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]'); return Array.isArray(rows)?rows:[]; }catch(error){ return []; } }
+    function renderHistory(){
+      const rows=readHistory(), list=$('historyList');
+      if(!rows.length){ list.innerHTML='<div class="history-empty">No sponsored transfer attempts recorded.</div>'; return; }
+      list.innerHTML=rows.map(row=>'<article class="history-item '+(row.status==='success'?'success':'failure')+'"><div class="history-head"><span class="history-status '+(row.status==='success'?'success':'failure')+'">'+(row.status==='success'?'SUCCESS':'FAILED')+(row.mock?' · SIMULATED':'')+'</span><span>'+escapeHtml(row.time)+'</span></div><div class="history-meta"><span>Route<strong>'+escapeHtml(row.route)+'</strong></span><span>Provider<strong>'+escapeHtml(row.provider||'—')+'</strong></span><span>Asset / amount<strong>'+escapeHtml(row.asset+' · '+row.amount)+'</strong></span><span>Sender<strong class="mono">'+escapeHtml(row.sender)+'</strong></span><span>Receiver<strong class="mono">'+escapeHtml(row.receiver)+'</strong></span><span>Result<strong>'+escapeHtml(row.result||'—')+'</strong></span></div></article>').join('');
+    }
+    function recordHistory(status, data, result, mock=false){
+      if(!data || data.payer==='sender') return;
+      const row={status,time:new Date().toLocaleString(),route:{paymaster:'ERC-4337 paymaster',permit:'Meta-transaction / relayer',sponsored:'Third-party sponsored'}[data.payer]||data.payer,provider:PROVIDERS[data.providerId]?.name||data.providerId||'Not selected',asset:data.token?data.tokenSymbol:'BNB',amount:data.amountText||'—',sender:shorten(data.sender||$('senderWallet').value.trim()),receiver:shorten(data.receiver||$('receiverWallet').value.trim()),result, mock};
+      try{ const rows=[row,...readHistory()].slice(0,50); localStorage.setItem(HISTORY_KEY,JSON.stringify(rows)); }catch(error){ log('History storage unavailable; this result was not persisted.'); }
+      renderHistory();
+    }
+    function recordCurrentSponsoredFailure(result){ if(feePayer()!=='sender') recordHistory('failure',{payer:feePayer(),providerId:$('gasProvider').value,amountText:$('amount').value.trim(),token:isToken(),tokenSymbol:isToken()?($('tokenSymbol').value.trim()||'BEP-20'):'BNB',sender:$('senderWallet').value.trim(),receiver:$('receiverWallet').value.trim()},result,false); }
+    const shorten = value => value && value.length > 18 ? value.slice(0,8) + '…' + value.slice(-6) : (value || '—');
+    const isTrc20 = () => $('assetType').value==='trc20';
+    const isToken = () => ['token','trc20'].includes($('assetType').value);
+    const valid = id => { const el=$(id), tronAddress=isTrc20() && ['senderWallet','receiverWallet','tokenContract'].includes(id), ok=(tronAddress?TRON_ADDRESS:ADDRESS).test(el.value.trim()); el.classList.toggle('valid',ok); el.classList.toggle('invalid',!!el.value.trim()&&!ok); return ok; };
+    const feePayer = () => document.querySelector('input[name="feePayer"]:checked').value;
+    const assetName = () => isTrc20() ? ($('tokenSymbol').value.trim() || 'TRC-20 token') : (isToken() ? ($('tokenSymbol').value.trim() || 'BEP-20 token') : 'Native BNB');
+    const PROVIDERS={
+      'bnb-eoa':{name:'BNB Chain EOA Paymaster',url:'https://docs.bnbchain.org/bnb-smart-chain/developers/paymaster/overview/',help:'Uses the BNB Chain EOA paymaster pattern. Check sponsorship with pm_isSponsorable, then submit the signed raw transaction to the paymaster.'},
+      nodereal:{name:'NodeReal MegaFuel',url:'https://docs.nodereal.io/docs/megafuel-overview',help:'BNB-focused EOA paymaster service. Confirm onboarding, API credentials, endpoint format, and sponsor policy with NodeReal.'},
+      biconomy:{name:'Biconomy MEE',url:'https://docs.biconomy.io/faq/gasless-transactions-evm',help:'Relayer/paymaster infrastructure for gasless EVM transactions. Use the provider SDK or API contract instead of sending credentials from a static page.'},
+      custom:{name:'Custom sponsor / relayer',url:'https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-414.md',help:'Use a backend or provider implementing the required sponsorship checks and signed-transaction submission flow.'}
+    };
+    function setStatus(message, kind=''){ $('statusText').innerHTML = kind==='ok' ? '<strong>Ready.</strong> '+message : message; $('statusDot').className='dot'+(kind==='ok'?' live':''); }
+    function updateReview(){
+      $('reviewSender').textContent=shorten($('senderWallet').value.trim()); $('reviewReceiver').textContent=shorten($('receiverWallet').value.trim());
+      const amount=$('amount').value, unit=isToken() ? assetName() : 'BNB'; $('reviewAsset').textContent=isToken() ? assetName()+' · '+shorten($('tokenContract').value.trim()) : 'Native BNB'; $('reviewAmount').textContent=(amount && Number(amount)>0 ? Number(amount).toLocaleString(undefined,{maximumFractionDigits:18}) : '—')+' '+unit;
+      const payer=feePayer(), sponsor=$('sponsorWallet').value.trim();
+      const payerLabels={sender:'Sender wallet',paymaster:'ERC-4337 paymaster',permit:'Trusted relayer',sponsored:sponsor?'Third party · '+shorten(sponsor):'Third-party sponsor'};
+      $('reviewPayer').textContent=payer==='sender'?payerLabels.sender:(payer==='sponsored'?payerLabels.sponsored:payerLabels[payer]);
+    }
+    function chooseFee(){ const external=feePayer()!=='sender'; if(external && $('gasProvider').value==='none') $('gasProvider').value='bnb-eoa'; if(!external) $('gasProvider').value='none'; document.querySelectorAll('.choice').forEach(el=>el.classList.toggle('selected',el.querySelector('input').checked)); $('sponsorPanel').classList.toggle('hidden',!external); $('providerPanel').classList.toggle('hidden',!external); updateProviderUI(); updateReview(); }
+    function chooseAsset(){ const trc=isTrc20(); $('tokenPanel').classList.toggle('hidden',!isToken()); $('amount').step='0.000000000000000001'; $('networkLabel').textContent=trc?'TRON Shasta Testnet · TRC-20': 'BNB Smart Chain Testnet · chain 97'; $('assetHint').innerHTML=trc?'TRC-20 transfers call the standard <code>transfer(address,uint256)</code> function through TronLink.':'Token transfers call the standard BEP-20 <code>transfer(address,uint256)</code> function.'; $('tokenContractLabel').textContent=trc?'TRC-20 token contract':'BEP-20 token contract'; $('tokenContract').placeholder=trc?'T… TRC-20 token address':'0x… token contract address'; $('tokenContractHint').textContent=trc?'Use the verified TRC-20 contract address deployed on TRON Shasta Testnet.':'Use the verified contract address deployed on BNB Testnet.'; updateReview(); }
+    function updateProviderUI(){ const id=$('gasProvider').value, meta=PROVIDERS[id]; $('providerConfig').classList.toggle('hidden',!meta); $('providerDocs').textContent=meta?'Open '+meta.name+' documentation':'Select a provider to open its documentation'; $('providerDocs').href=meta?meta.url:'#'; $('providerHelp').textContent=meta?meta.help:'Provider settings are stored in page memory only. This template does not transmit them until a provider-specific integration is added.'; }
+    document.querySelectorAll('input[name="feePayer"]').forEach(el=>el.addEventListener('change',chooseFee));
+    $('assetType').addEventListener('change',chooseAsset);
+    $('gasProvider').addEventListener('change',updateProviderUI);
+    ['senderWallet','receiverWallet','sponsorWallet','tokenContract','tokenSymbol','tokenDecimals','sponsorEndpoint','sponsorApiKey','sponsorPolicy','amount','reference'].forEach(id=>$(id).addEventListener('input',()=>{ if(['senderWallet','receiverWallet','sponsorWallet','tokenContract'].includes(id)) valid(id); updateReview(); }));
+    function errorText(error){ return error?.shortMessage || error?.reason || error?.message || String(error); }
+    async function ensureTestnet(){
+      let network=await provider.getNetwork();
+      if(network.chainId!==TESTNET_CHAIN_ID){
+        try{ await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:TESTNET_HEX}]}); }
+        catch(error){
+          if(error.code===4902){ await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:TESTNET_HEX,chainName:'BNB Smart Chain Testnet',nativeCurrency:{name:'tBNB',symbol:'tBNB',decimals:18},rpcUrls:['https://data-seed-prebsc-1-s1.bnbchain.org:8545'],blockExplorerUrls:['https://testnet.bscscan.com']}]}); }
+          else throw new Error('Switch to BNB Smart Chain Testnet (chain 97) was declined.');
+        }
+        provider=new ethers.BrowserProvider(window.ethereum); network=await provider.getNetwork();
+      }
+      if(network.chainId!==TESTNET_CHAIN_ID) throw new Error('Wrong network. BNB Smart Chain Testnet (chain 97) is required.');
+    }
+    function getTronWeb(){ return window.tronWeb || window.tronLink?.tronWeb || null; }
+    async function connectTronWallet(){
+      if(!window.tronLink && !window.tronWeb){ setStatus('No TronLink wallet detected. Install TronLink and select the TRON Shasta Testnet.'); log('No TronLink provider found.'); return false; }
+      try{
+        if(window.tronLink?.request) await window.tronLink.request({method:'tron_requestAccounts'});
+        const tron=getTronWeb(), host=String(tron?.fullNode?.host||'').toLowerCase(), account=tron?.defaultAddress?.base58;
+        if(!tron||!account) throw new Error('Unlock TronLink and select an account first.');
+        if(host && !host.includes('shasta')) throw new Error('Switch TronLink to TRON Shasta Testnet before sending TRC-20 tokens.');
+        connectedTronAccount=account; $('senderWallet').value=account; valid('senderWallet'); $('networkDot').className='dot live'; $('connectBtn').textContent='Shasta wallet connected'; setStatus('Connected on TRON Shasta: '+shorten(account),'ok'); log('TronLink connected wallet '+account+' on TRON Shasta.'); updateReview(); return true;
+      }catch(error){ setStatus(errorText(error)); log('TRON wallet/network error: '+errorText(error)); return false; }
+    }
+    async function connectWallet(){
+      if(isTrc20()) return connectTronWallet();
+      if(!window.ethereum){ setStatus('No browser wallet detected. Install a compatible BNB wallet extension.'); log('No EIP-1193 wallet provider found.'); return false; }
+      if(!window.ethers){ setStatus('Ethers.js failed to load. Check the network connection and reload.'); log('Ethers.js CDN library is unavailable.'); return false; }
+      try{
+        provider=new ethers.BrowserProvider(window.ethereum); await provider.send('eth_requestAccounts',[]); await ensureTestnet(); signer=await provider.getSigner(); connectedAccount=await signer.getAddress();
+        $('senderWallet').value=connectedAccount; valid('senderWallet'); $('networkDot').className='dot live'; $('connectBtn').textContent='Testnet wallet connected'; setStatus('Connected on BNB Testnet: '+shorten(connectedAccount),'ok'); log('Ethers.js connected wallet '+connectedAccount+' on chain 97.'); updateReview(); return true;
+      } catch(error){ provider=null; signer=null; setStatus(errorText(error)); log('Wallet/network error: '+errorText(error)); return false; }
+    }
+    $('connectBtn').addEventListener('click',connectWallet); $('useConnected').addEventListener('click',()=>{ const account=isTrc20()?connectedTronAccount:connectedAccount; if(account){$('senderWallet').value=account;valid('senderWallet');updateReview();log('Sender set to connected wallet.');} else connectWallet(); });
+    const wait = ms => new Promise(resolve=>setTimeout(resolve,ms));
+    function mockHash(sender,receiver,amount,route){
+      let seed=sender+receiver+amount+route, out='';
+      for(let i=0;i<64;i++){ seed=((seed.charCodeAt(i%seed.length)||17)*31+i*17+seed.length)%16; out+=seed.toString(16); }
+      return '0x'+out;
+    }
+    function readValidatedInputs(){
+      const amountText=$('amount').value.trim(), senderOk=valid('senderWallet'), receiverOk=valid('receiverWallet'), amount=Number(amountText), payer=feePayer(), token=isToken(), decimals=Number($('tokenDecimals').value);
+      $('mockReceipt').classList.add('hidden');
+      $('liveReceipt').classList.add('hidden');
+      if(!['sender','paymaster','permit','sponsored'].includes(payer)){ setStatus('Select a valid gas-fee option.'); log('Validation stopped: unknown gas route.'); return null; }
+      if(!senderOk||!receiverOk||!Number.isFinite(amount)||amount<=0){ setStatus('Enter a valid sender, receiver, and positive amount.'); log('Validation stopped: invalid wallet address or amount.'); return null; }
+      const maxDecimals=token && Number.isInteger(decimals) && decimals>=0 && decimals<=36 ? decimals : 18;
+      if(!new RegExp('^(?:0|[1-9]\\d*)(?:\\.\\d{1,'+maxDecimals+'})?$').test(amountText)){ setStatus('Amount has too many decimal places for this asset.'); log('Validation stopped: amount precision exceeds '+maxDecimals+' decimals.'); return null; }
+      if(token && (!valid('tokenContract')||!Number.isInteger(decimals)||decimals<0||decimals>36)){ setStatus('Enter a valid '+(isTrc20()?'TRC-20':'BEP-20')+' contract and token decimals from 0 to 36.'); log('Validation stopped: invalid '+(isTrc20()?'TRC-20':'BEP-20')+' metadata.'); return null; }
+      if($('senderWallet').value.trim().toLowerCase()===$('receiverWallet').value.trim().toLowerCase()){ setStatus('Sender and receiver must be different wallets.'); log('Validation stopped: sender and receiver match.'); return null; }
+      if(payer!=='sender' && $('sponsorWallet').value.trim() && !valid('sponsorWallet')){ setStatus('The optional sponsor or relayer address is invalid.'); return null; }
+      const sponsorEndpoint=$('sponsorEndpoint').value.trim(), sponsorApiKey=$('sponsorApiKey').value.trim(), providerId=$('gasProvider').value;
+      if(payer!=='sender' && sponsorEndpoint && !/^https:\/\//i.test(sponsorEndpoint)){ setStatus('Sponsor endpoint must use an https:// URL.'); log('Validation stopped: insecure sponsor endpoint.'); return null; }
+      return {sender:$('senderWallet').value.trim(),receiver:$('receiverWallet').value.trim(),amount,amountText,payer,token,trc20:isTrc20(),tokenContract:token?$('tokenContract').value.trim():'',tokenSymbol:token?($('tokenSymbol').value.trim()||(isTrc20()?'TRC-20':'BEP-20')):'BNB',decimals:token?decimals:18,providerId,sponsorEndpoint,sponsorApiKey};
+    }
+    function parseTokenUnits(text,decimals){ const parts=text.split('.'), whole=parts[0]||'0', fraction=(parts[1]||''); if(fraction.length>decimals) throw new Error('Amount has too many decimal places for this token.'); return (BigInt(whole)*(10n**BigInt(decimals))+BigInt((fraction+'0'.repeat(decimals)).slice(0,decimals)||'0')).toString(); }
+    async function sendTrc20(data){
+      if(!(await connectTronWallet())) return;
+      const tron=getTronWeb(); $('sendBtn').disabled=true; $('sendBtn').textContent='Connect & sign…';
+      try{
+        if((tron.defaultAddress?.base58||'').toLowerCase()!==data.sender.toLowerCase()) throw new Error('Connected TronLink wallet does not match the sender address.');
+        const amountUnits=parseTokenUnits(data.amountText,data.decimals), contract=await tron.contract().at(data.tokenContract);
+        setStatus('Review the TRC-20 transaction in TronLink…'); log('TronLink is requesting a Shasta signature for '+data.amountText+' '+data.tokenSymbol+'.');
+        const txid=await contract.transfer(data.receiver,amountUnits).send({feeLimit:100000000});
+        $('liveReceiptTitle').textContent='Live receipt · TRON Shasta'; $('liveStatus').textContent='Submitted'; $('liveHash').textContent=txid; $('liveBlock').textContent='Pending'; $('liveExplorer').href='https://shasta.tronscan.org/#/transaction/'+txid; $('liveReceipt').classList.remove('hidden'); setStatus('TRC-20 transaction submitted.','ok'); log('Submitted TRON Shasta transaction '+txid);
+      }catch(error){ setStatus('TRC-20 transaction failed or was rejected.'); log('TRON signing error: '+errorText(error)); }
+      finally{ $('sendBtn').disabled=false; $('sendBtn').textContent='Sign & send on testnet'; }
+    }
+    async function sendTransfer(){
+      const data=readValidatedInputs(); if(!data){ recordCurrentSponsoredFailure('Validation failed'); return; }
+      if(data.payer!=='sender'){
+        if(!data.providerId||data.providerId==='none'){ setStatus('Select a gas sponsor or paymaster provider before using a live external route.'); recordHistory('failure',data,'Provider not selected'); return; }
+        if(!data.sponsorEndpoint||!data.sponsorApiKey){ setStatus('Enter the provider endpoint URL and API key before using a live external route.'); log('Live route configuration incomplete for '+data.providerId+'.'); recordHistory('failure',data,'Endpoint or API key missing'); return; }
+        setStatus('Provider configuration captured, but provider-specific live submission is not connected.'); log('Selected '+PROVIDERS[data.providerId].name+'. Add its SDK/API adapter before broadcasting this route.'); recordHistory('failure',data,'Provider adapter not connected'); return;
+      }
+      if(data.trc20) return sendTrc20(data);
+      $('sendBtn').disabled=true; $('sendBtn').textContent='Connect & sign…';
+      try{
+        if(!signer && !(await connectWallet())) return;
+        await ensureTestnet(); signer=await provider.getSigner();
+        const account=(await signer.getAddress()).toLowerCase();
+        if(account!==data.sender.toLowerCase()){ throw new Error('Connected wallet does not match the sender address.'); }
+        let request, assetDescription;
+        if(data.token){
+          const tokenAmount=ethers.parseUnits(data.amountText,data.decimals), iface=new ethers.Interface(['function transfer(address to,uint256 amount)']);
+          request={to:data.tokenContract,value:0n,data:iface.encodeFunctionData('transfer',[data.receiver,tokenAmount])}; assetDescription=data.amountText+' '+data.tokenSymbol+' via '+shorten(data.tokenContract);
+        } else {
+          const value=ethers.parseEther(data.amountText); if(value<=0n) throw new Error('Amount must be greater than zero.');
+          request={to:data.receiver,value}; assetDescription=data.amountText+' BNB';
+        }
+        setStatus('Review the BNB Testnet transaction in your wallet…'); log('Ethers.js is requesting a testnet signature for '+assetDescription+'.');
+        const tx=await signer.sendTransaction(request);
+        setStatus('Transaction submitted. Waiting for one confirmation…'); log('Submitted testnet transaction '+tx.hash);
+        const receipt=await tx.wait(1);
+        $('liveReceiptTitle').textContent='Live receipt · BNB Testnet'; $('liveStatus').textContent=receipt.status===1?'Confirmed':'Reverted'; $('liveHash').textContent=tx.hash; $('liveBlock').textContent=String(receipt.blockNumber); $('liveExplorer').href='https://testnet.bscscan.com/tx/'+tx.hash; $('liveReceipt').classList.remove('hidden');
+        log('Confirmed in block '+receipt.blockNumber+'.'); setStatus('Testnet transaction confirmed.','ok');
+      } catch(error){ setStatus('Live transaction failed or was rejected.'); log('Live signing error: '+errorText(error)); }
+      finally{ $('sendBtn').disabled=false; $('sendBtn').textContent='Sign & send on testnet'; }
+    }
+    async function prepareTransfer(){
+      const data=readValidatedInputs(); if(!data){ recordCurrentSponsoredFailure('Validation failed'); return; }
+      const route={sender:'Sender pays native BNB',paymaster:'ERC-4337 paymaster',permit:'Meta-transaction relayer',sponsored:'Third-party sponsored'}[data.payer];
+      const gasUnit=data.trc20?'TRX':'BNB', gas={sender:data.token?'0.00065 '+gasUnit:'0.00035 '+gasUnit,paymaster:'0.00072 '+gasUnit,permit:'0.00069 '+gasUnit,sponsored:'0.00066 '+gasUnit}[data.payer];
+      $('prepareBtn').disabled=true; $('prepareBtn').textContent='Simulating…'; setStatus('Running mock validation…'); log('MOCK: validating '+route+' route.'); await wait(350);
+      setStatus('Building simulated transaction…'); log('MOCK: building transfer of '+data.amountText+' '+(data.token?data.tokenSymbol:'BNB')+' from '+shorten(data.sender)+' to '+shorten(data.receiver)+'.'); await wait(350);
+      setStatus('Calculating simulated gas…'); log('MOCK: estimated gas '+gas+'. No RPC or wallet request made.'); await wait(350);
+      const hash=mockHash(data.sender,data.receiver,String(data.amount),data.payer);
+      $('mockStatus').textContent='Success · simulated'; $('mockHash').textContent=hash; $('mockRoute').textContent=route; $('mockGas').textContent=gas; $('mockReceipt').classList.remove('hidden');
+      recordHistory('success',data,'Mock hash '+shorten(hash),true); log('MOCK: simulated receipt created with hash '+hash+'. Funds moved: no.'); setStatus('Mock submission completed successfully.','ok'); $('prepareBtn').disabled=false; $('prepareBtn').textContent='Run mock submission';
+    }
+    $('sendBtn').addEventListener('click',sendTransfer);
+    $('prepareBtn').addEventListener('click',prepareTransfer);
+    $('clearBtn').addEventListener('click',()=>{['senderWallet','receiverWallet','sponsorWallet','amount','reference','tokenContract','tokenSymbol','sponsorEndpoint','sponsorApiKey','sponsorPolicy'].forEach(id=>$(id).value='');$('tokenDecimals').value='18';$('assetType').value='native';$('gasProvider').value='none';$('mockReceipt').classList.add('hidden');$('liveReceipt').classList.add('hidden');$('prepareBtn').disabled=false;$('prepareBtn').textContent='Run mock submission';chooseAsset();document.querySelector('input[value="sender"]').checked=true;chooseFee();setStatus('<strong>Ready.</strong> Connect a wallet or enter the details to begin.');log('Form cleared.');});
+    $('clearHistoryBtn').addEventListener('click',()=>{ try{localStorage.removeItem(HISTORY_KEY); }catch(error){} renderHistory(); log('Sponsored transfer history cleared.'); });
+    if(window.ethereum){ window.ethereum.on?.('accountsChanged',accounts=>{connectedAccount=accounts[0]||'';if(connectedAccount){$('senderWallet').value=connectedAccount;valid('senderWallet');$('networkDot').className='dot live';updateReview();log('Wallet account changed.');} }); }
+    updateProviderUI(); chooseAsset(); updateReview(); renderHistory();
+  </script>
+</body>
+</html>
